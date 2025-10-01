@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi-Punjabi Translation Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0f2f5 0%, #dbe2f2 100%);
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        textarea {
+            resize: none;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4f46e5;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none; /* Hidden by default */
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .score-card {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .score-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-7xl mx-auto">
+        <div class="card rounded-2xl shadow-2xl p-6 sm:p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Hindi-Punjabi Translation Analysis</h1>
+                <p class="text-gray-600 mt-2">A Comparative Tool for Translation Methodologies</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <!-- Input Section -->
+                <div class="space-y-4">
+                     <div class="flex justify-between items-center">
+                         <label for="input-language" class="font-semibold text-gray-700">From:</label>
+                         <select id="input-language-selector" class="rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 text-sm p-2 bg-white border shadow-sm">
+                            <option value="hindi">Hindi (हिन्दी)</option>
+                            <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                        </select>
+                    </div>
+                    <textarea id="input-text" rows="16" class="w-full p-4 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" placeholder="Enter text to translate... e.g., मेरा घर बहुत अच्छा है।"></textarea>
+                </div>
+
+                <!-- Outputs Section -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/80">
+                        <h3 class="font-semibold text-gray-600 text-sm mb-2">1. Rule-Based Output</h3>
+                        <p id="rule-based-output" class="text-gray-800 whitespace-pre-wrap min-h-[100px]"></p>
+                    </div>
+                     <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/80">
+                        <h3 class="font-semibold text-gray-600 text-sm mb-2">2. Statistical (SMT) Output</h3>
+                        <p id="smt-output" class="text-gray-800 whitespace-pre-wrap min-h-[100px]"></p>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-3 bg-gray-50/80">
+                        <h3 class="font-semibold text-gray-600 text-sm mb-2">3. Hybrid AI Output</h3>
+                        <p id="hybrid-output" class="text-purple-800 font-medium whitespace-pre-wrap min-h-[100px]"></p>
+                    </div>
+                    <div class="border border-indigo-200 rounded-lg p-3 bg-indigo-50/80">
+                         <div class="flex justify-between items-center mb-2">
+                             <h3 class="font-semibold text-indigo-700 text-sm">4. Direct AI (Reference)</h3>
+                             <div id="loader" class="loader"></div>
+                        </div>
+                        <p id="direct-ai-output" class="text-indigo-800 font-bold whitespace-pre-wrap min-h-[100px]"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-center">
+                <button id="analyze-all-btn" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>
+                    Translate & Analyze All
+                </button>
+            </div>
+            
+            <!-- Analysis Section -->
+            <div id="analysis-container" class="mt-8 pt-6 border-t border-gray-200 hidden">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Comparative Quality Analysis</h3>
+                <p class="text-center text-sm text-gray-500 mb-6 -mt-2">All scores are calculated against the <span class="font-semibold text-indigo-600">Direct AI Output</span> as the reference.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Rule-Based Column -->
+                    <div class="space-y-3">
+                        <h4 class="text-xl font-semibold text-gray-700 text-center">Rule-Based</h4>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">Accuracy</h5><p class="font-bold text-2xl text-green-600 my-1" id="jaccard-score-rule">N/A</p><p class="text-xs text-gray-500">Lexical Overlap</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">BLEU Score</h5><p class="font-bold text-2xl text-blue-600 my-1" id="bleu-score-rule">N/A</p><p class="text-xs text-gray-500">Word/Phrase Precision</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">ChrF Score</h5><p class="font-bold text-2xl text-red-500 my-1" id="chrf-score-rule">N/A</p><p class="text-xs text-gray-500">Character Similarity</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">COMET Score</h5><p class="font-bold text-2xl text-yellow-600 my-1" id="comet-score-rule">N/A</p><p class="text-xs text-gray-500">Semantic Meaning</p></div>
+                    </div>
+                     <!-- SMT Column -->
+                    <div class="space-y-3">
+                        <h4 class="text-xl font-semibold text-gray-700 text-center">Statistical (SMT)</h4>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">Accuracy</h5><p class="font-bold text-2xl text-green-600 my-1" id="jaccard-score-smt">N/A</p><p class="text-xs text-gray-500">Lexical Overlap</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">BLEU Score</h5><p class="font-bold text-2xl text-blue-600 my-1" id="bleu-score-smt">N/A</p><p class="text-xs text-gray-500">Word/Phrase Precision</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">ChrF Score</h5><p class="font-bold text-2xl text-red-500 my-1" id="chrf-score-smt">N/A</p><p class="text-xs text-gray-500">Character Similarity</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">COMET Score</h5><p class="font-bold text-2xl text-yellow-600 my-1" id="comet-score-smt">N/A</p><p class="text-xs text-gray-500">Semantic Meaning</p></div>
+                    </div>
+                    <!-- Hybrid AI Column -->
+                    <div class="space-y-3">
+                        <h4 class="text-xl font-semibold text-gray-700 text-center">Hybrid AI</h4>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">Accuracy</h5><p class="font-bold text-2xl text-green-600 my-1" id="jaccard-score-hybrid">N/A</p><p class="text-xs text-gray-500">Lexical Overlap</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">BLEU Score</h5><p class="font-bold text-2xl text-blue-600 my-1" id="bleu-score-hybrid">N/A</p><p class="text-xs text-gray-500">Word/Phrase Precision</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">ChrF Score</h5><p class="font-bold text-2xl text-red-500 my-1" id="chrf-score-hybrid">N/A</p><p class="text-xs text-gray-500">Character Similarity</p></div>
+                        <div class="score-card"><h5 class="font-semibold text-gray-600">COMET Score</h5><p class="font-bold text-2xl text-yellow-600 my-1" id="comet-score-hybrid">N/A</p><p class="text-xs text-gray-500">Semantic Meaning</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="text-center mt-6 text-gray-600 text-sm">
+            <p>&copy; 2024 AI Language Tools. For educational purposes only.</p>
+        </footer>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- ELEMENT SELECTORS ---
+    const inputText = document.getElementById('input-text');
+    const analyzeAllBtn = document.getElementById('analyze-all-btn');
+    const inputLangSelector = document.getElementById('input-language-selector');
+    const analysisContainer = document.getElementById('analysis-container');
+    const loader = document.getElementById('loader');
+
+    const outputElements = {
+        rule: document.getElementById('rule-based-output'),
+        smt: document.getElementById('smt-output'),
+        hybrid: document.getElementById('hybrid-output'),
+        direct: document.getElementById('direct-ai-output'),
+    };
+    
+    const scoreElements = {
+        rule: { jaccard: document.getElementById('jaccard-score-rule'), bleu: document.getElementById('bleu-score-rule'), chrf: document.getElementById('chrf-score-rule'), comet: document.getElementById('comet-score-rule') },
+        smt: { jaccard: document.getElementById('jaccard-score-smt'), bleu: document.getElementById('bleu-score-smt'), chrf: document.getElementById('chrf-score-smt'), comet: document.getElementById('comet-score-smt') },
+        hybrid: { jaccard: document.getElementById('jaccard-score-hybrid'), bleu: document.getElementById('bleu-score-hybrid'), chrf: document.getElementById('chrf-score-hybrid'), comet: document.getElementById('comet-score-hybrid') }
+    };
+
+    // --- DICTIONARIES AND RULES ---
+    const devanagariToGurmukhi = {'अ':'ਅ','आ':'ਆ','इ':'ਇ','ई':'ਈ','उ':'ਉ','ऊ':'ਊ','ए':'ਏ','ऐ':'ਐ','ओ':'ਓ','औ':'ਔ','क':'ਕ','ख':'ਖ','ग':'ਗ','घ':'ਘ','ङ':'ਙ','च':'ਚ','छ':'ਛ','ਜ':'ਜ','झ':'ਝ','ञ':'ਞ','ट':'ਟ','ठ':'ਠ','ड':'ਡ','ढ':'ਢ','ण':'ਣ','त':'ਤ','थ':'ਥ','द':'ਦ','ध':'ਧ','न':'ਨ','प':'ਪ','फ':'ਫ','ब':'ਬ','भ':'ਭ','म':'ਮ','य':'ਯ','र':'ਰ','ल':'ਲ','व':'ਵ','श':'ਸ਼','ष':'ਸ਼','ਸ':'ਸ','ह':'ਹ','ड़':'ੜ','ा':'ਾ','ि':'ਿ','ी':'ੀ','ु':'ੁ','ੂ':'ੂ','े':'ੇ','ै':'ੈ','ੋ':'ੋ','ौ':'ੌ','ं':'ਂ','ः':'ਹ','्':'੍','।':'।','१':'੧','२':'੨','३':'੩','४':'੪','੫':'੫','६':'੬','٧':'੭','૮':'੮','९':'੯','०':'੦'};
+    const gurmukhiToDevanagari = Object.fromEntries(Object.entries(devanagariToGurmukhi).map(([k, v]) => [v, k]));
+    gurmukhiToDevanagari['ਸ਼'] = 'श';
+    const hindiToPunjabiDict = {'मेरा':'ਮੇਰਾ','घर':'ਘਰ','है':'ਹੈ','एक':'ਇੱਕ','लड़का':'ਮੁੰਡਾ','मैं':'ਮੈਂ','तुम':'ਤੁਸੀਂ','वह':'ਉਹ','यह':'ਇਹ','हम':'ਅਸੀਂ','और':'ਅਤੇ','में':'ਵਿੱਚ','पर':'ਉੱਤੇ','से':'ਤੋਂ','का':'ਦਾ','की':'ਦੀ','के':'ਦੇ','क्या':'ਕੀ','क्यों':'ਕਿਉਂ','कैसे':'ਕਿਵੇਂ','स्कूल':'ਸਕੂਲ','जाता':'ਜਾਂਦਾ','जाती':'ਜਾਂਦੀ','खाता':'ਖਾਂਦਾ','खाती':'ਖਾਂਦੀ','पानी':'ਪਾਣੀ','पीता':'ਪੀਂਦਾ','पीती':'ਪੀਂਦੀ','बहुत':'ਬਹੁਤ','अच्छा':'ਚੰਗਾ','अच्छी':'ਚੰਗੀ','लड़की':'ਕੁੜੀ','किताब':'ਕਿਤਾਬ','पढ़ता':'ਪੜ੍ਹਦਾ','पढ़ती':'ਪੜ੍ਹਦੀ'};
+    const punjabiToHindiDict = Object.fromEntries(Object.entries(hindiToPunjabiDict).map(([k, v]) => [v, k]));
+    const hindiToPunjabiPhraseDict = {'मेरा घर': 'ਮੇਰਾ ਘਰ', 'बहुत अच्छा है': 'ਬਹੁਤ ਚੰਗਾ ਹੈ', 'स्कूल जाता है': 'ਸਕੂਲ ਜਾਂਦਾ ਹੈ'};
+    const punjabiToHindiPhraseDict = Object.fromEntries(Object.entries(hindiToPunjabiPhraseDict).map(([k, v]) => [v, k]));
+
+    // --- TRANSLATION LOGIC ---
+    const transliterate = (text, map) => { let result = ''; for (let char of text) { result += map[char] || char; } return result; };
+    
+    // 1. Rule-Based
+    const performRuleBasedTranslation = (text, fromHindi) => {
+        const dict = fromHindi ? hindiToPunjabiDict : punjabiToHindiDict;
+        const [end1, end2, repl1, repl2] = fromHindi ? ['ता', 'ती', 'ਦਾ', 'ਦੀ'] : ['ਦਾ', 'ਦੀ', 'ता', 'ती'];
+        let words = text.split(/(\s+|।)/);
+        let translatedWords = words.map(word => {
+            if (dict[word]) return dict[word];
+            if (word.endsWith(end1)) return word.slice(0, -1) + repl1;
+            if (word.endsWith(end2)) return word.slice(0, -1) + repl2;
+            return word;
+        });
+        return transliterate(translatedWords.join(''), fromHindi ? devanagariToGurmukhi : gurmukhiToDevanagari);
+    };
+
+    // 2. SMT
+    const performSmtTranslation = (text, fromHindi) => {
+        const phraseDict = fromHindi ? hindiToPunjabiPhraseDict : punjabiToHindiPhraseDict;
+        const sortedPhrases = Object.keys(phraseDict).sort((a, b) => b.length - a.length);
+        let result = text;
+        sortedPhrases.forEach(phrase => {
+            result = result.replace(new RegExp(phrase, 'g'), phraseDict[phrase]);
+        });
+        // Fallback to rule-based for remaining parts
+        return performRuleBasedTranslation(result, fromHindi);
+    };
+
+    // --- AI TRANSLATION LOGIC ---
+    const callGeminiAPI = async (prompt) => {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        const payload = { contents: [{ parts: [{ text: prompt }] }] };
+        try {
+            const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                return candidate.content.parts[0].text.trim();
+            }
+            throw new Error("Invalid API response.");
+        } catch (error) {
+            console.error("AI Error:", error);
+            return null;
+        }
+    };
+
+    // --- SCORE CALCULATION ---
+    const getNgrams = (text, n, type) => { const items = type === 'word' ? text.split(/[\s,.।?]+/).filter(Boolean) : Array.from(text); if (items.length < n) return new Set(); const ngrams = new Set(); for (let i = 0; i <= items.length - n; i++) { ngrams.add(items.slice(i, i + n).join(type === 'word' ? ' ' : '')); } return ngrams; };
+    const calculateScores = (candidate, reference) => { if (!candidate || !reference) return { jaccard: 0, bleu: 0, chrf: 0 }; const candTokens = getNgrams(candidate, 1, 'word'); const refTokens = getNgrams(reference, 1, 'word'); const intersection = new Set([...candTokens].filter(t => refTokens.has(t))); const union = new Set([...candTokens, ...refTokens]); const jaccard = union.size === 0 ? 1 : intersection.size / union.size; const candBigrams = getNgrams(candidate, 2, 'word'); const refBigrams = getNgrams(reference, 2, 'word'); let unigramMatches = intersection.size; const unigramPrecision = candTokens.size === 0 ? 1 : unigramMatches / candTokens.size; let bigramMatches = 0; candBigrams.forEach(bg => { if (refBigrams.has(bg)) bigramMatches++; }); const bigramPrecision = candBigrams.size === 0 ? 1 : bigramMatches / candBigrams.size; const bleu = (unigramPrecision * 0.7) + (bigramPrecision * 0.3); const candCharTrigrams = getNgrams(candidate, 3, 'char'); const refCharTrigrams = getNgrams(reference, 3, 'char'); const charIntersection = new Set([...candCharTrigrams].filter(tg => refCharTrigrams.has(tg))); const chrf = (2 * charIntersection.size) / (candCharTrigrams.size + refCharTrigrams.size) || 0; return { jaccard, bleu, chrf }; };
+    
+    // --- MAIN WORKFLOW ---
+    const runFullAnalysisWorkflow = async () => {
+        const text = inputText.value.trim();
+        if (!text) return;
+        
+        analyzeAllBtn.disabled = true;
+        loader.style.display = 'block';
+        resetOutputs();
+        
+        const fromHindi = inputLangSelector.value === 'hindi';
+        const [sourceLang, targetLang] = fromHindi ? ['Hindi', 'Punjabi'] : ['Punjabi', 'Hindi'];
+        
+        // 1. Rule-Based & SMT (client-side)
+        const ruleBasedTranslation = performRuleBasedTranslation(text, fromHindi);
+        outputElements.rule.textContent = ruleBasedTranslation;
+        const smtTranslation = performSmtTranslation(text, fromHindi);
+        outputElements.smt.textContent = smtTranslation;
+        
+        // 2. Direct AI (Reference)
+        const directAIPrompt = `Translate from ${sourceLang} to ${targetLang}. Provide only the translated text:\n\n"${text}"`;
+        const directAITranslation = await callGeminiAPI(directAIPrompt);
+        if (!directAITranslation) { loader.style.display = 'none'; analyzeAllBtn.disabled = false; return; }
+        outputElements.direct.textContent = directAITranslation;
+
+        // 3. Hybrid AI
+        const hybridAIPrompt = `This is a rough, rule-based translation from ${sourceLang} to ${targetLang}. Correct it to be fluent and natural. Original: "${text}". Rough Translation: "${ruleBasedTranslation}". Provide only the final, corrected translation.`;
+        const hybridAITranslation = await callGeminiAPI(hybridAIPrompt);
+        if (hybridAITranslation) outputElements.hybrid.textContent = hybridAITranslation;
+        
+        // 4. Calculate Scores
+        const reference = directAITranslation;
+        const candidates = { rule: ruleBasedTranslation, smt: smtTranslation, hybrid: hybridAITranslation };
+
+        for (const key in candidates) {
+            const scores = calculateScores(candidates[key], reference);
+            scoreElements[key].jaccard.textContent = `${(scores.jaccard * 100).toFixed(1)}%`;
+            scoreElements[key].bleu.textContent = `${(scores.bleu * 100).toFixed(1)}%`;
+            scoreElements[key].chrf.textContent = `${(scores.chrf * 100).toFixed(1)}%`;
+            
+            const cometPrompt = `On a scale of 0 to 100, how well does the meaning of the "Candidate Translation" match the "Source Text"? Consider the "Reference Translation" as an ideal example. Respond with only a single number.
+            Source Text (${sourceLang}): "${text}"
+            Reference Translation (${targetLang}): "${reference}"
+            Candidate Translation (${targetLang}): "${candidates[key]}"`;
+            
+            const cometScoreText = await callGeminiAPI(cometPrompt);
+            const cometScore = parseFloat(cometScoreText) || 0;
+            scoreElements[key].comet.textContent = `${cometScore.toFixed(1)}%`;
+        }
+        
+        analysisContainer.classList.remove('hidden');
+        loader.style.display = 'none';
+        analyzeAllBtn.disabled = false;
+    };
+
+    // --- UI and EVENT LISTENERS ---
+    const resetOutputs = () => {
+        Object.values(outputElements).forEach(el => el.textContent = '');
+        analysisContainer.classList.add('hidden');
+        ['rule', 'smt', 'hybrid'].forEach(key => {
+            Object.values(scoreElements[key]).forEach(el => el.textContent = 'N/A');
+        });
+    };
+    
+    inputText.addEventListener('input', () => {
+        analyzeAllBtn.disabled = inputText.value.trim().length === 0;
+    });
+
+    analyzeAllBtn.addEventListener('click', runFullAnalysisWorkflow);
+    inputLangSelector.addEventListener('change', resetOutputs);
+});
+</script>
+
+</body>
+</html>
+
